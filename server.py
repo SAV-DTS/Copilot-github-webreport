@@ -257,7 +257,7 @@ def ring_svg(used, elapsed, color, big, small):
     if elapsed is not None:
         tdash = inner_circ * elapsed / 100
         time_arc = (
-            '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#2a323c" stroke-width="4"/>'
+            '<circle cx="%d" cy="%d" r="%d" fill="none" style="stroke:var(--track)" stroke-width="4"/>'
             '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="var(--time)" stroke-opacity=".7" stroke-width="4" '
             'stroke-linecap="round" stroke-dasharray="%.1f %.1f" transform="rotate(-90 %d %d)"/>'
         ) % (cx, cy, inner_r, cx, cy, inner_r, tdash, inner_circ, cx, cy)
@@ -268,7 +268,7 @@ def ring_svg(used, elapsed, color, big, small):
         ) % (angle, cx, cy, cx, cy - r - sw / 2 - 3, cx, cy - r - sw / 2 - 10)
     return (
         '<svg width="%d" height="%d" viewBox="0 0 %d %d" role="img">'
-        '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#222a33" stroke-width="%d"/>'
+        '<circle cx="%d" cy="%d" r="%d" fill="none" style="stroke:var(--track)" stroke-width="%d"/>'
         '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="%d" stroke-linecap="round" '
         'stroke-dasharray="%.1f %.1f" transform="rotate(-90 %d %d)"/>'
         '%s%s'
@@ -283,7 +283,7 @@ def status_svg(glyph, color, sub):
     S, cx, cy, r, sw = 186, 93, 93, 68, 13
     return (
         '<svg width="%d" height="%d" viewBox="0 0 %d %d" role="img">'
-        '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#222a33" stroke-width="%d"/>'
+        '<circle cx="%d" cy="%d" r="%d" fill="none" style="stroke:var(--track)" stroke-width="%d"/>'
         '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="%d" stroke-dasharray="%.1f %.1f" '
         'transform="rotate(-90 %d %d)"/>'
         '<text x="%d" y="%d" text-anchor="middle" fill="%s" font-size="34" font-weight="600">%s</text>'
@@ -487,14 +487,30 @@ def page(body, headline, generated="", tab_pct=None, icon_color="green", tab_not
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?p=%d&c=%s">
+<script>(function(){var t=localStorage.getItem("tm-theme")||"dark";document.documentElement.setAttribute("data-theme",t)})();</script>
 <style>
   :root{--bg:#1c060c;--card:#14181d;--card-2:#171c22;--line:#232a33;--txt:#e8ecf1;--muted:#8d97a6;--dim:#5d6875;
-    --ok:#4ade80;--warm:#fbbf24;--over:#f87171;--time:#60a5fa;--accent:#a78bfa}
+    --ok:#4ade80;--warm:#fbbf24;--over:#f87171;--time:#60a5fa;--accent:#a78bfa;
+    --panel:#101418;--track:#222a33;--hdr:rgb(52 12 26 / 86%%);
+    --hero-a:#151b21;--hero-b:#131a16;--hero-ok:#141d18;--hero-warn:#1c1810;--hero-bad:#1e1214;
+    --ok-bd:#1f3a2b;--warm-bd:#3d3320;--over-bd:#412426;--ok-bg:#0f1a14;--warm-bg:#1a1610;--over-bg:#1b1214;
+    --err-bg:#201416;--err-bd:#3a1f22;--info-bg:#12161a;--hero-bd:#2a323c}
+  html[data-theme="light"]{--bg:#f7f1f3;--card:#ffffff;--card-2:#f3eaee;--line:#e3d6db;--txt:#2a1620;--muted:#6b5560;
+    --dim:#8f7c84;--ok:#15803d;--warm:#b45309;--over:#b91c1c;--time:#2563eb;--accent:#7c3aed;
+    --panel:#f3eaee;--track:#e6dade;--hdr:rgb(255 255 255 / 86%%);
+    --hero-a:#fbf6f8;--hero-b:#f6eef1;--hero-ok:#eef8f1;--hero-warn:#fbf5e8;--hero-bad:#fbeeee;--hero-bd:#e3d6db;
+    --ok-bd:#b9e2c6;--warm-bd:#f0d9a0;--over-bd:#f2b8b8;--ok-bg:#eaf7ee;--warm-bg:#fdf6e3;--over-bg:#fdecec;
+    --err-bg:#fdecec;--err-bd:#f2b8b8;--info-bg:#f3eaee}
+  .theme{margin-left:6px;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+    cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;color:var(--txt)}
+  .theme .moon{display:none}
+  html[data-theme="light"] .theme .sun{display:none}
+  html[data-theme="light"] .theme .moon{display:inline}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--txt);
     font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 22px;
-    background:rgb(52 12 26 / 86%%);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    background:var(--hdr);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:.2px}
   .brand .dot{width:9px;height:9px;border-radius:50%%;background:var(--ok);box-shadow:0 0 12px var(--ok)}
   .headline{color:var(--muted);font-size:13px}
@@ -502,23 +518,23 @@ def page(body, headline, generated="", tab_pct=None, icon_color="green", tab_not
   .meta{color:var(--dim);font-size:12.5px}
   main{max-width:1300px;margin:0 auto;padding:22px}
   .hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:16px 20px;
-    border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,#151b21 0%%,#131a16 100%%)}
-  .hero.ok{border-color:#1f3a2b;background:linear-gradient(135deg,#141d18 0%%,#131a16 100%%)}
-  .hero.warn{border-color:#3d3320;background:linear-gradient(135deg,#1c1810 0%%,#16130d 100%%)}
-  .hero.bad{border-color:#412426;background:linear-gradient(135deg,#1e1214 0%%,#16100f 100%%)}
+    border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--hero-a) 0%%,var(--hero-b) 100%%)}
+  .hero.ok{border-color:var(--ok-bd);background:linear-gradient(135deg,var(--hero-ok) 0%%,var(--hero-b) 100%%)}
+  .hero.warn{border-color:var(--warm-bd);background:linear-gradient(135deg,var(--hero-warn) 0%%,var(--hero-b) 100%%)}
+  .hero.bad{border-color:var(--over-bd);background:linear-gradient(135deg,var(--hero-bad) 0%%,var(--hero-b) 100%%)}
   .hero-kicker{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
   .hero-name{font-size:23px;font-weight:680;letter-spacing:-.3px;margin-top:2px}
   .hero.ok .hero-name{color:var(--ok)}.hero.warn .hero-name{color:var(--warm)}.hero.bad .hero-name{color:var(--over)}
   .hero-why{color:var(--muted);font-size:12.5px;margin-top:3px}
   .hero-chips{display:flex;gap:8px;margin-left:auto}
   .chip2{display:flex;flex-direction:column;gap:1px;border:1px solid var(--line);border-radius:10px;padding:6px 11px;
-    background:#101418;font-size:11.5px;color:var(--muted);min-width:120px}
+    background:var(--panel);font-size:11.5px;color:var(--muted);min-width:120px}
   .chip2 b{color:var(--txt);font-weight:600;font-size:12px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px 16px;margin-bottom:18px}
   .card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
   .card-head h2{margin:0;font-size:15px;font-weight:640;letter-spacing:.2px}
   .card-head .sub{color:var(--dim);font-size:12px}
-  .pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:#101418}
+  .pill{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--panel)}
   .legend{display:flex;gap:18px;align-items:center;color:var(--dim);font-size:11.5px;margin:2px 0 14px;flex-wrap:wrap}
   .legend i{display:inline-block;width:22px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
   .rings{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:8px;justify-content:center}
@@ -528,13 +544,13 @@ def page(body, headline, generated="", tab_pct=None, icon_color="green", tab_not
   .c-label{margin-top:2px;font-weight:600;font-size:13.5px}
   .c-sub{color:var(--muted);font-size:12px;margin-top:1px}
   .c-chip{display:inline-block;margin-top:7px;font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);
-    background:#101418;color:var(--muted);width:auto!important}
-  .c-chip.ok{color:var(--ok);border-color:#1f3a2b;background:#0f1a14}
-  .c-chip.warm{color:var(--warm);border-color:#3d3320;background:#1a1610}
-  .c-chip.over{color:var(--over);border-color:#412426;background:#1b1214}
+    background:var(--panel);color:var(--muted);width:auto!important}
+  .c-chip.ok{color:var(--ok);border-color:var(--ok-bd);background:var(--ok-bg)}
+  .c-chip.warm{color:var(--warm);border-color:var(--warm-bd);background:var(--warm-bg)}
+  .c-chip.over{color:var(--over);border-color:var(--over-bd);background:var(--over-bg)}
   .c-foot{margin-top:6px;color:var(--dim);font-size:11.5px;min-height:20px}
-  .err{color:var(--over);font-size:13px;background:#201416;border:1px solid #3a1f22;border-radius:10px;padding:9px 12px}
-  .info{color:var(--muted);font-size:13px;background:#12161a;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+  .err{color:var(--over);font-size:13px;background:var(--err-bg);border:1px solid var(--err-bd);border-radius:10px;padding:9px 12px}
+  .info{color:var(--muted);font-size:13px;background:var(--info-bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
   table{border-collapse:collapse;width:100%%}
   th,td{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left;font-size:13.5px}
   th{color:var(--dim);font-weight:600;font-size:12px}
@@ -554,6 +570,7 @@ def page(body, headline, generated="", tab_pct=None, icon_color="green", tab_not
   <div class="headline">%s</div>
   <div class="spacer"></div>
   <div class="meta">%s</div>
+  <button class="theme" type="button" onclick="tmToggleTheme()" title="Thema wisselen" aria-label="Thema wisselen"><span class="sun">&#9728;</span><span class="moon">&#9790;</span></button>
 </header>
 <main>%s</main>
 <footer>automatisch verversen elke %ds · bron: GitHub API · verbruik = buitenring, tijd = binnenring</footer>
@@ -575,6 +592,7 @@ def page(body, headline, generated="", tab_pct=None, icon_color="green", tab_not
   setInterval(refresh, %d);
 })();
 </script>
+<script>function tmToggleTheme(){var t=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",t);localStorage.setItem("tm-theme",t)}</script>
 </body></html>""" % (title, icon_pct, icon_color, html.escape(headline), gen, body, REFRESH_SECONDS, REFRESH_SECONDS * 1000)
 
 
