@@ -29,6 +29,8 @@ De pagina haalt elke 5 minuten de nieuwste gegevens op. Het tabblad toont het ve
 7. Zoek op `copilot` en zet de Copilot-permissie die je account aanbiedt op **Read-only**. De naam verschilt per account. Staat er niets, gebruik dan een andere token-type of neem contact op met je beheerder.
 8. Klik op **Generate token** en kopieer de waarde (begint met `github_pat_`).
 
+**Token later vernieuwen:** verloopt het token of werkt het niet meer, dan toont het rapport zelf een invulveld (wachtwoordstijl). Plak het nieuwe token daar. Het wordt opgeslagen en nooit getoond.
+
 Plak het token nooit in een chat, commando of logbestand.
 
 Sla het token op in:
