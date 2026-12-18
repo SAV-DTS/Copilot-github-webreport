@@ -432,7 +432,8 @@ def billing_card(pu):
 
 def render(data):
     if not data.get("tokenFound"):
-        body = '<section class="card"><div class="err">%s</div></section>' % html.escape(data["message"])
+        body = ('<section class="card"><div class="err">%s</div>%s</section>'
+                % (html.escape(data["message"]), TOKEN_FORM))
         return page(body, "", "", None, "stop")
 
     now_ts = data["nowTs"]
@@ -456,7 +457,8 @@ def render(data):
                        'tijd verstreken</span></div>%s</section>') % (plan, reset_label, limits)
     else:
         limits_card = ('<section class="card"><div class="err">Copilot-limieten niet opgehaald: %s %s</div>'
-                       '</section>') % (html.escape(cop.get("error", "")), html.escape(cop.get("detail", "")))
+                       '%s</section>') % (html.escape(cop.get("error", "")), html.escape(cop.get("detail", "")),
+                                          TOKEN_FORM)
 
     main = (
         banner(cop, data["user"].get("ok"))
@@ -603,6 +605,18 @@ def favicon_svg(pct, color):
     ) % (col, 138.2 * max(0, min(100, pct)) / 100)
 
 
+TOKEN_FORM = (
+    '<form method="post" action="/token" class="tokenform">'
+    '<div class="c-sub">Token verlopen of ongeldig? Plak een nieuw token (wordt alleen opgeslagen, nooit getoond):</div>'
+    '<input type="password" name="token" autocomplete="off" required placeholder="github_pat_..." '
+    'style="width:100%%;margin-top:8px;padding:8px 10px;background:#101418;color:var(--txt);'
+    'border:1px solid var(--line);border-radius:8px">'
+    '<button type="submit" style="margin-top:8px;padding:6px 14px;background:#101418;color:var(--txt);'
+    'border:1px solid var(--line);border-radius:8px;cursor:pointer">Opslaan</button>'
+    '</form>'
+)
+
+
 class Handler(BaseHTTPRequestHandler):
     def _authorized(self):
         expected = read_password()
@@ -657,6 +671,25 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def do_POST(self):
+        if not self._authorized():
+            self._deny()
+            return
+        if urllib.parse.urlparse(self.path).path != "/token":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        form = urllib.parse.parse_qs(self.rfile.read(min(length, 10000)).decode("utf-8", "replace"))
+        token = (form.get("token", [""])[0] or "").strip()
+        if token:
+            os.makedirs(os.path.dirname(TOKEN_FILE), exist_ok=True)
+            with open(TOKEN_FILE, "w", encoding="utf-8") as f:
+                f.write(token + "\n")
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def log_message(self, fmt, *args):
         pass
